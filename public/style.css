@@ -332,3 +332,10 @@ body:not(.cart-toast-open)> :not(#cart-toast){transition:filter .22s ease;}
 .floating-cart-icon{font-size:30px;line-height:1;filter:grayscale(1) brightness(0) invert(1)}
 .floating-cart-count{position:absolute;top:-5px;right:-5px;min-width:24px;height:24px;padding:0 6px;border:2px solid #fff;border-radius:999px;background:#b20f22;color:#fff;font:700 12px/20px "Noto Sans Bengali",sans-serif;text-align:center;box-shadow:0 2px 6px #0002}
 @media(prefers-reduced-motion:reduce){.floating-cart-button{transition:none}}
+
+
+/* Floating cart subtotal pill */
+.floating-cart-total{position:fixed;right:max(18px,env(safe-area-inset-right));top:max(156px,calc(env(safe-area-inset-top) + 84px));z-index:999;display:flex;align-items:center;justify-content:center;gap:7px;min-width:104px;max-width:150px;min-height:38px;padding:7px 12px;border:1px solid #e6eee3;border-radius:12px;background:#fff;color:#237c3e;box-shadow:0 4px 14px rgba(28,70,35,.13);font-family:"Noto Sans Bengali",sans-serif;white-space:nowrap}
+.floating-cart-total[hidden]{display:none!important}
+.floating-cart-total-currency{color:#16803a;font-size:19px;font-weight:800;line-height:1}
+.floating-cart-total-value{overflow:hidden;color:#16803a;font-size:14px;font-weight:800;text-overflow:ellipsis}
