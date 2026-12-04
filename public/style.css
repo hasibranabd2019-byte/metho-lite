@@ -335,7 +335,7 @@ body:not(.cart-toast-open)> :not(#cart-toast){transition:filter .22s ease;}
 
 
 /* Floating cart subtotal pill */
-.floating-cart-total{position:fixed;right:max(18px,env(safe-area-inset-right));top:max(156px,calc(env(safe-area-inset-top) + 84px));z-index:999;display:flex;align-items:center;justify-content:center;gap:7px;min-width:104px;max-width:150px;min-height:38px;padding:7px 12px;border:1px solid #e6eee3;border-radius:12px;background:#fff;color:#237c3e;box-shadow:0 4px 14px rgba(28,70,35,.13);font-family:"Noto Sans Bengali",sans-serif;white-space:nowrap}
+.floating-cart-total{position:fixed;right:calc(max(18px,env(safe-area-inset-right)) - 12px);top:max(154px,calc(env(safe-area-inset-top) + 82px));z-index:999;display:flex;align-items:center;justify-content:center;gap:4px;min-width:84px;max-width:112px;min-height:30px;padding:5px 8px;border:1px solid #e6eee3;border-radius:9px;background:#fff;color:#237c3e;box-shadow:0 3px 10px rgba(28,70,35,.12);font-family:"Noto Sans Bengali",sans-serif;white-space:nowrap}
 .floating-cart-total[hidden]{display:none!important}
-.floating-cart-total-currency{color:#16803a;font-size:19px;font-weight:800;line-height:1}
-.floating-cart-total-value{overflow:hidden;color:#16803a;font-size:14px;font-weight:800;text-overflow:ellipsis}
+.floating-cart-total-currency{color:#16803a;font-size:16px;font-weight:800;line-height:1}
+.floating-cart-total-value{overflow:hidden;color:#16803a;font-size:12px;font-weight:800;text-overflow:ellipsis}
