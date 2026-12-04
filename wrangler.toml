@@ -1,4 +1,5 @@
 name = "metho-lite"
+pages_build_output_dir = "./public"
 main = "src/index.js"
 compatibility_date = "2026-10-15"
 
