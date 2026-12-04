@@ -6,6 +6,12 @@ compatibility_date = "2026-10-15"
 SUPABASE_STORAGE_BUCKET = "metho-lite-assets"
 MEDIA_MIGRATION_ENABLED = "true"
 
+# Production live visitor presence uses a separate Durable Object Worker.
+[[durable_objects.bindings]]
+name = "PRESENCE"
+class_name = "PresenceRoom"
+script_name = "metho-lite-presence"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "metho-lite-db"
