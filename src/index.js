@@ -724,22 +724,3 @@ if(p==='/api/admin/files/upload'&&m==='POST'){const d=await readBody(req),name=S
  return error('এন্ডপয়েন্ট পাওয়া যায়নি।',404);}
  return null;}
 export default {async fetch(req,env){try{const p=new URL(req.url).pathname;if(p==='/api/presence'&&req.headers.get('Upgrade')?.toLowerCase()==='websocket'){if(!env.PRESENCE)return error('লাইভ ভিজিটর সেবা কনফিগার করা হয়নি।',503);return env.PRESENCE.getByName('metho-lite-global').fetch(req);}if(p.startsWith('/api/'))return (await api(req,env))||error('এন্ডপয়েন্ট পাওয়া যায়নি।',404);return env.ASSETS.fetch(req);}catch(e){const detail=String(e?.stack||e?.message||e).slice(0,4000);console.error('[METHO_API_ERROR]',detail);try{await env.DB.prepare("INSERT INTO site_settings(key,value,updated_at) VALUES('__debug_last_error',?,CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=CURRENT_TIMESTAMP").bind(JSON.stringify({path:new URL(req.url).pathname,error:detail,at:new Date().toISOString()})).run();}catch(logError){console.error('[METHO_LOG_WRITE_FAILED]',String(logError?.message||logError));}return json({error:'সার্ভারে সমস্যা হয়েছে।'},500);}}};
-
-export class PresenceRoom {
- constructor(ctx,env){this.ctx=ctx;this.env=env;}
- async fetch(request){
-  const url=new URL(request.url);
-  if(url.pathname==='/count'&&request.method==='GET'){
-   const ids=new Set(this.ctx.getWebSockets().map(ws=>{try{return ws.deserializeAttachment()?.visitorId||'';}catch{return '';}}).filter(Boolean));
-   return Response.json({online:ids.size});
-  }
-  if(request.headers.get('Upgrade')?.toLowerCase()!=='websocket')return new Response('WebSocket required',{status:426});
-  const visitorId=String(url.searchParams.get('id')||'');
-  if(!/^[a-f0-9-]{32,36}$/i.test(visitorId))return new Response('Invalid visitor id',{status:400});
-  const pair=new WebSocketPair(),client=pair[0],server=pair[1];
-  server.serializeAttachment({visitorId});
-  this.ctx.acceptWebSocket(server);
-  return new Response(null,{status:101,webSocket:client});
- }
- webSocketMessage(socket,message){if(message==='ping')try{socket.send('pong');}catch{}}
-}
