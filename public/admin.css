@@ -122,3 +122,5 @@ nav button[data-tab="orders"]{position:relative;overflow:visible}nav button[data
 .variant-edit-row .save-status{grid-column:1/-1;font-size:12px;color:#23733b}
 #new-variant-list{display:grid;gap:4px;margin:8px 0 12px}
 @media(max-width:700px){.variant-edit-row{grid-template-columns:1fr 1fr;gap:8px}.variant-edit-row .variant-active{grid-column:1/-1}.variant-edit-row .save-status{grid-column:1/-1}.variant-management{padding:10px}}
+
+.setting-toggle{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f8faf6}.setting-toggle label{display:flex;flex-direction:row;align-items:center;gap:9px;margin:0;font-size:14px}.setting-toggle input{width:18px!important;height:18px;accent-color:var(--green)}.setting-toggle .hint{margin:6px 0 0 27px}
