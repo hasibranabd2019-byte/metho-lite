@@ -108,3 +108,17 @@ nav button[data-tab="orders"]{position:relative;overflow:visible}nav button[data
 
 /* Restore a rejected order to pending */
 .actions .undo{background:#e8eee5!important;color:var(--green)!important;border:1px solid #cbd8c6!important;padding:7px 10px!important;white-space:nowrap}
+
+
+/* Dynamic product variant editor */
+.variant-management{margin-top:16px;padding:14px;border:1px solid #e5e8e3;border-radius:12px;background:#fbfcfa}
+.variant-management h3{margin:0 0 12px;color:#194b26}
+.variant-edit-row{display:grid;grid-template-columns:minmax(100px,1fr) minmax(110px,1fr) auto auto auto minmax(90px,auto);gap:9px;align-items:end;padding:10px 0;border-bottom:1px solid #e8ece7}
+.variant-edit-row:last-of-type{border-bottom:0}
+.variant-edit-row label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600}
+.variant-edit-row input[type=number]{width:100%;min-width:0;box-sizing:border-box;padding:9px;border:1px solid #d5ddd4;border-radius:8px;background:#fff;font:inherit}
+.variant-edit-row .variant-active{display:flex;flex-direction:row;align-items:center;gap:6px;white-space:nowrap;min-height:38px}
+.variant-edit-row button{min-height:38px;white-space:nowrap}
+.variant-edit-row .save-status{grid-column:1/-1;font-size:12px;color:#23733b}
+#new-variant-list{display:grid;gap:4px;margin:8px 0 12px}
+@media(max-width:700px){.variant-edit-row{grid-template-columns:1fr 1fr;gap:8px}.variant-edit-row .variant-active{grid-column:1/-1}.variant-edit-row .save-status{grid-column:1/-1}.variant-management{padding:10px}}
