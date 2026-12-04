@@ -124,3 +124,5 @@ nav button[data-tab="orders"]{position:relative;overflow:visible}nav button[data
 @media(max-width:700px){.variant-edit-row{grid-template-columns:1fr 1fr;gap:8px}.variant-edit-row .variant-active{grid-column:1/-1}.variant-edit-row .save-status{grid-column:1/-1}.variant-management{padding:10px}}
 
 .setting-toggle{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f8faf6}.setting-toggle label{display:flex;flex-direction:row;align-items:center;gap:9px;margin:0;font-size:14px}.setting-toggle input{width:18px!important;height:18px;accent-color:var(--green)}.setting-toggle .hint{margin:6px 0 0 27px}
+
+.online-now{display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:#edf7ed;border:1px solid #cfe5cf;border-radius:10px;padding:8px 12px;color:#245a2c;font-size:12px}.online-now strong{font-size:19px;line-height:1}.online-now small{font-size:10px;color:#16833b;font-weight:800}.online-dot{width:8px;height:8px;border-radius:50%;background:#19a34a;box-shadow:0 0 0 3px #d7f1dc;display:inline-block}@media(max-width:520px){.online-now{padding:6px 9px;gap:5px}.online-now strong{font-size:16px}}
