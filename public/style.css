@@ -23,10 +23,10 @@
   .product-body{padding:14px}
 }
 
-/* Product card reading order: photo, price, title, description, pack size, quantity */
+/* Product card reading order: photo, product name + selected pack, price, description */
 .product-body{display:flex;flex-direction:column}
-.product-price{order:1;margin:0 0 8px}
-.product h3{order:2}
+.product h3{order:1;margin:0 0 8px;line-height:1.5}
+.product-price{order:2;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 8px}
 .product p{order:3}
 .variant-options{order:4}
 .buyrow{order:5;grid-template-columns:1fr;justify-content:start;margin:0 0 10px}
@@ -341,3 +341,9 @@ body:not(.cart-toast-open)> :not(#cart-toast){transition:filter .22s ease;}
 .floating-cart-total-value{overflow:hidden;color:#16803a;font-size:12px;font-weight:800;text-overflow:ellipsis}
 
 .free-delivery-label{display:inline-block;margin-left:5px;color:#16803c!important;font-size:12px;font-weight:700;white-space:nowrap}
+
+
+/* Variant discount presentation */
+.price-current{color:#218344;font-weight:800}
+.price-compare{color:#929292;font-size:.58em;font-weight:500;text-decoration:line-through;text-decoration-thickness:1.5px;white-space:nowrap}
+.discount-badge{display:inline-flex;align-items:center;justify-content:center;padding:4px 9px;border-radius:9px;background:#23934f;color:#fff;font-size:12px;font-weight:700;line-height:1.35;letter-spacing:0;white-space:nowrap}
