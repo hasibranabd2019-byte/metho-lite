@@ -103,8 +103,8 @@ async function loadCourier(){try{const [d,settingsData]=await Promise.all([api('
        await api('/api/admin/variants/'+item.id,{method:'PATCH',body:JSON.stringify(payload)});
       }
      }
-     status.textContent='✓ পণ্যের সব পরিবর্তন সফলভাবে সংরক্ষিত হয়েছে।';await loadProducts();
-    }catch(x){status.textContent='সংরক্ষণ হয়নি: '+x.message;button.disabled=false;button.textContent='আবার সংরক্ষণ করুন';}
+     const savedProductId=card.dataset.id;await loadProducts();const refreshedCard=$('#products').querySelector('.product-admin-card[data-id="'+savedProductId+'"]');if(refreshedCard)refreshedCard.querySelector('.product-save-footer .save-status').textContent='✓ পণ্যের সব পরিবর্তন সফলভাবে সংরক্ষিত হয়েছে।';
+    }catch(x){const message='সংরক্ষণ হয়নি: '+x.message;try{const savedProductId=card.dataset.id;await loadProducts();const refreshedCard=$('#products').querySelector('.product-admin-card[data-id="'+savedProductId+'"]');if(refreshedCard)refreshedCard.querySelector('.product-save-footer .save-status').textContent=message;else status.textContent=message;}catch{status.textContent=message;}button.disabled=false;button.textContent='আবার সংরক্ষণ করুন';}
    };
   });
  }catch(e){$('#products').textContent=e.message;}
