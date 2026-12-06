@@ -347,3 +347,24 @@ body:not(.cart-toast-open)> :not(#cart-toast){transition:filter .22s ease;}
 .price-current{color:#218344;font-weight:800}
 .price-compare{color:#929292;font-size:.58em;font-weight:500;text-decoration:line-through;text-decoration-thickness:1.5px;white-space:nowrap}
 .discount-badge{display:inline-flex;align-items:center;justify-content:center;padding:4px 9px;border-radius:9px;background:#23934f;color:#fff;font-size:12px;font-weight:700;line-height:1.35;letter-spacing:0;white-space:nowrap}
+
+/* Storefront product sticker: keep the sticker above the product image */
+.product-visual{position:relative;isolation:isolate;overflow:hidden}
+.product-visual>.product-image{position:relative;z-index:0;display:block;width:100%}
+.product-visual>.product-sticker{position:absolute;z-index:10;display:block;object-fit:contain;pointer-events:none}
+.product-sticker.sticker-small{width:22%;max-height:28%}
+.product-sticker.sticker-medium{width:32%;max-height:38%}
+.product-sticker.sticker-large{width:43%;max-height:48%}
+.product-sticker.sticker-top-right{top:5%;right:5%}
+.product-sticker.sticker-top-left{top:5%;left:5%}
+.product-sticker.sticker-bottom-right{bottom:5%;right:5%}
+.product-sticker.sticker-bottom-left{bottom:5%;left:5%}
+@keyframes sticker-pulse{50%{transform:scale(1.12)}}
+@keyframes sticker-float{50%{translate:0 -7px}}
+@keyframes sticker-bounce{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@keyframes sticker-swing{0%,100%{rotate:-7deg}50%{rotate:7deg}}
+.product-sticker.sticker-anim-pulse{animation:sticker-pulse 1.8s ease-in-out infinite}
+.product-sticker.sticker-anim-float{animation:sticker-float 2.4s ease-in-out infinite}
+.product-sticker.sticker-anim-bounce{animation:sticker-bounce 1.5s ease-in-out infinite}
+.product-sticker.sticker-anim-swing{transform-origin:50% 0;animation:sticker-swing 2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.product-sticker[class*="sticker-anim-"]{animation:none}}
