@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS product_stickers (product_id INTEGER PRIMARY KEY REFERENCES products(id) ON DELETE CASCADE, image_url TEXT NOT NULL, position TEXT NOT NULL DEFAULT 'top-right', size TEXT NOT NULL DEFAULT 'medium', animation TEXT NOT NULL DEFAULT 'none', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
