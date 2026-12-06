@@ -187,3 +187,9 @@ nav button[data-tab="orders"]{position:relative;overflow:visible}nav button[data
 
 /* High-contrast reorder arrows in the admin product list */
 .product-order-controls button{color:#000!important;-webkit-text-fill-color:#000!important;font-weight:900;text-shadow:none}
+
+
+/* Keep product stickers above the product photo in their own stacking context */
+.product-visual{position:relative;isolation:isolate}
+.product-visual>.product-image{position:relative;z-index:0}
+.product-visual>.product-sticker{z-index:5}
