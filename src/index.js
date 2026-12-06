@@ -726,14 +726,14 @@ if(p==='/api/admin/files/upload'&&m==='POST'){const d=await readBody(req),name=S
   const found=await env.DB.prepare("SELECT * FROM orders WHERE (LOWER(order_code)=LOWER(?) OR courier_consignment_id=? OR courier_tracking_code=? OR phone=?) AND (courier_consignment_id IS NOT NULL OR courier_tracking_code IS NOT NULL) ORDER BY created_at DESC,id DESC LIMIT 20").bind(raw,raw,raw,phone).all();
   const matches=[];
   for(const o of found.results){
-   const [items,statusResult,timelineResult]=await Promise.all([
+   const [items,statusAttempt,timelineAttempt]=await Promise.all([
     env.DB.prepare('SELECT product_name,variant_label,quantity FROM order_items WHERE order_id=? ORDER BY id').bind(o.id).all(),
-    steadfast(env,o.courier_consignment_id?'/status_by_cid/'+encodeURIComponent(o.courier_consignment_id):'/status_by_trackingcode/'+encodeURIComponent(o.courier_tracking_code)),
-    steadfast(env,'/trackings_by_invoice/'+encodeURIComponent(o.order_code))
+    steadfast(env,o.courier_consignment_id?'/status_by_cid/'+encodeURIComponent(o.courier_consignment_id):'/status_by_trackingcode/'+encodeURIComponent(o.courier_tracking_code)).then(value=>({value})).catch(error=>({error:String(error?.message||error)})),
+    steadfast(env,'/trackings_by_invoice/'+encodeURIComponent(o.order_code)).then(value=>({value})).catch(error=>({error:String(error?.message||error)}))
    ]);
-   const status=statusResult||{},timeline=Array.isArray(timelineResult?.tracking)?timelineResult.tracking:Array.isArray(timelineResult?.tracking_data)?timelineResult.tracking_data:Array.isArray(timelineResult?.data)?timelineResult.data:[];
-   const delivery=String(status.delivery_status||status.deliveryStatus||status.status||'অজানা');
-   await env.DB.prepare('UPDATE orders SET courier_status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').bind(delivery.slice(0,120),o.id).run();
+   const status=statusAttempt.value||{},timelineResult=timelineAttempt.value||{},timeline=Array.isArray(timelineResult?.tracking)?timelineResult.tracking:Array.isArray(timelineResult?.tracking_data)?timelineResult.tracking_data:Array.isArray(timelineResult?.data)?timelineResult.data:[];
+   const delivery=String(status.delivery_status||status.deliveryStatus||status.status||o.courier_status||'অজানা');
+   if(statusAttempt.value)await env.DB.prepare('UPDATE orders SET courier_status=? WHERE id=?').bind(delivery.slice(0,120),o.id).run();
    matches.push({order:{...o,items:items.results},status,timeline,delivery_status:delivery});
   }
   if(!matches.length&&/^\\d{5,}$/.test(digits)){
