@@ -502,12 +502,9 @@ function formatStoredAddress(address,upazila,district){
 }
 
 function steadfastAddress(address,upazila,district){
- const parts=[],labels={area:'',upazila:'',district:'',corporation:''};if(String(district||'').trim()==='ঢাকার বাইরে')return String(address||'').trim();
- for(const raw of String(address||'').split(/[;,،]/)){const s=raw.trim();if(!s)continue;const m=s.match(/^(গ্রাম\/এরিয়া|এরিয়া|এলাকা|উপজেলা\/থানা|উপজেলা|থানা|জেলা|সিটি করপোরেশন)\s*[:：]?\s*(.*)$/);if(m){const k=/^(গ্রাম\/এরিয়া|এরিয়া|এলাকা)$/.test(m[1])?'area':/^(উপজেলা\/থানা|উপজেলা|থানা)$/.test(m[1])?'upazila':m[1]==='জেলা'?'district':'corporation';if(m[2]&&!labels[k])labels[k]=m[2].trim();continue;}if(!parts.some(x=>x.toLocaleLowerCase()===s.toLocaleLowerCase()))parts.push(s);}
- const area=labels.area||parts.join(', '),u=labels.upazila||String(upazila||'').trim(),d=labels.district||String(district||'').trim();
- if(d==='ঢাকা (শহর)')return ['এরিয়া: '+area,u?'থানা: '+u:'','সিটি করপোরেশন: '+(labels.corporation||'ঢাকা')].filter(x=>!x.endsWith(': ')).join(', ');
- if(!u)return ['এরিয়া: '+area,'জেলা: '+d].join(', ');
- return ['গ্রাম/এরিয়া: '+area,'উপজেলা/থানা: '+u,'জেলা: '+d].join(', ');
+ // The stored address already contains the buyer's full address plus checkout area labels.
+ // Do not parse/rebuild it here: parsing previously dropped or mangled customer-entered parts.
+ return String(address||'').trim().replace(/\\s*,\\s*,+/g,', ').replace(/^,\\s*|,\\s*$/g,'');
 }
 const statusNames={pending:'অপেক্ষমাণ',payment_verified:'পেমেন্ট যাচাই সম্পন্ন',accepted:'গৃহীত',rejected:'বাতিল',processing:'প্রসেসিং',shipped:'কুরিয়ারে পাঠানো',delivered:'ডেলিভারি সম্পন্ন',cancelled:'ক্যানসেল',returned:'ফেরত এসেছে',return:'ফেরত এসেছে',rto:'ফেরত এসেছে',returned_to_sender:'ফেরত এসেছে'};
 async function adminFor(req,env){const t=getCookie(req);if(!t)return null;return await env.DB.prepare("SELECT a.id,a.username,a.display_name FROM sessions s JOIN admins a ON a.id=s.admin_id WHERE s.token_hash=? AND s.expires_at>CURRENT_TIMESTAMP").bind(await sha(t)).first();}
