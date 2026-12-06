@@ -693,7 +693,8 @@ try{await sendOrderTelegram(env,telegramMessage);}catch(e){console.error('[METHO
    };
    products.results.forEach(x=>collectUrls(x.image_url));
    settings.results.forEach(x=>collectUrls(x.value));
-   banners.results.forEach(x=>collectUrls(x.image_url));\n   stickers.results.forEach(x=>collectUrls(x.image_url));
+   banners.results.forEach(x=>collectUrls(x.image_url));
+   stickers.results.forEach(x=>collectUrls(x.image_url));
    const publicBase=base+'/object/public/'+bucket+'/';
    const files=(Array.isArray(d)?d:[]).filter(x=>x.name).map(x=>{
     const name=String(x.name),path=[prefix,name].filter(Boolean).join('/');
