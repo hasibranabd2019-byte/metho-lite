@@ -160,3 +160,24 @@ nav button[data-tab="orders"]{position:relative;overflow:visible}nav button[data
 .product-save-footer .save-status{font-size:12px;color:#687568}
 .product-save-footer button{min-width:190px}
 @media(max-width:700px){.products-intro{align-items:flex-start}.new-product-form{grid-template-columns:1fr}.new-product-footer{align-items:stretch;flex-direction:column}.product-admin-head{grid-template-columns:1fr}.product-admin-head>img,.product-image-empty{width:100%;height:170px}.variant-edit-row{grid-template-columns:1fr 1fr}.variant-row-title{grid-column:1/-1}.variant-edit-row .variant-active{grid-column:auto}.product-save-footer{align-items:stretch;flex-direction:column}.product-save-footer button{width:100%}}
+
+/* Courier Booking History and live tracking */
+.courier-track-form{margin:14px 0;padding:16px;border:1px solid #dce7d8;border-radius:12px;background:#f8fbf6}
+.courier-track-form>label{display:block;font-weight:700;margin-bottom:8px}
+.courier-track-controls{display:flex;gap:9px;align-items:center}
+.courier-track-controls input{flex:1;min-width:0;padding:11px 12px;border:1px solid #cbd8c6;border-radius:9px;font:inherit;background:#fff}
+.courier-track-controls button{white-space:nowrap}
+.courier-track-card{border:1px solid #dfe7dc;border-radius:12px;padding:14px;margin:12px 0;background:#fff}
+.courier-track-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.courier-track-card-head b{font-size:15px}
+.courier-track-card-head small{display:block;color:#6b7868;margin-top:4px}
+.courier-status-pill{display:inline-block;padding:6px 10px;border-radius:20px;background:#edf4e9;color:#245a2c;font-size:12px;font-weight:800;text-transform:capitalize}
+.courier-track-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:12px 0;font-size:12px}
+.courier-track-meta span{padding:8px;background:#f5f7f3;border-radius:7px;overflow-wrap:anywhere}
+.courier-track-card h4{margin:14px 0 8px;color:var(--green)}
+.courier-timeline{list-style:none;padding:0;margin:0 0 4px 4px;border-left:2px solid #d8e5d4}
+.courier-timeline li{position:relative;display:flex;gap:12px;padding:0 0 16px 16px;font-size:13px}
+.courier-timeline li:last-child{padding-bottom:2px}
+.courier-timeline-dot{position:absolute;left:-6px;top:3px;width:10px;height:10px;border-radius:50%;background:#2c7b3c;border:2px solid white;box-shadow:0 0 0 1px #2c7b3c}
+.courier-timeline li small{display:block;margin-top:4px;color:#718071;font-size:11px}
+@media(max-width:560px){.courier-track-controls{flex-direction:column;align-items:stretch}.courier-track-controls button{width:100%}.courier-track-form{padding:12px}}
