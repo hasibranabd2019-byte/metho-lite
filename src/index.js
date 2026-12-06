@@ -736,7 +736,7 @@ if(p==='/api/admin/files/upload'&&m==='POST'){const d=await readBody(req),name=S
    if(statusAttempt.value)await env.DB.prepare('UPDATE orders SET courier_status=? WHERE id=?').bind(delivery.slice(0,120),o.id).run();
    matches.push({order:{...o,items:items.results},status,timeline,delivery_status:delivery});
   }
-  if(!matches.length&&/^\\d{5,}$/.test(digits)){
+  if(!matches.length&&/^\d{5,}$/.test(digits)){
    const direct=await steadfast(env,'/status_by_cid/'+encodeURIComponent(digits));
    return json({matches:[],direct_status:direct});
   }
