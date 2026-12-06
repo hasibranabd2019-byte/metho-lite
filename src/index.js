@@ -713,6 +713,35 @@ if(p==='/api/admin/files/upload'&&m==='POST'){const d=await readBody(req),name=S
  if(p==='/api/admin/banners'&&m==='GET'){const r=await env.DB.prepare('SELECT * FROM hero_banners ORDER BY sort_order,id').all();return json({banners:r.results});}
  if(p==='/api/admin/banners'&&m==='POST'){const d=await readBody(req);let image=String(d?.image_url||'');if(!/^(https:\/\/|data:image\/(png|jpeg|webp|gif|avif);base64,)/i.test(image)||image.length>15000000)return error('সঠিক ছবি নির্বাচন করুন (সর্বোচ্চ ১০ MB)।');try{image=await storeImage(env,image,'media/banners');}catch(e){return error(e.message,503);}const r=await env.DB.prepare('INSERT INTO hero_banners(image_url,alt_text,sort_order) VALUES(?,?,(SELECT COALESCE(MAX(sort_order),0)+1 FROM hero_banners))').bind(image,String(d.alt_text||'মেঠো ব্যানার').slice(0,120)).run();return json({ok:true,id:r.meta.last_row_id});}
  const bm=p.match(/^\/api\/admin\/banners\/(\d+)$/);if(bm&&m==='PATCH'){const d=await readBody(req);let image=String(d?.image_url||'');if(!/^(https:\/\/|data:image\/(png|jpeg|webp|gif|avif);base64,)/i.test(image)||image.length>15000000)return error('সঠিক ছবি নির্বাচন করুন (সর্বোচ্চ ১০ MB)।');try{image=await storeImage(env,image,'media/banners');}catch(e){return error(e.message,503);}await env.DB.prepare('UPDATE hero_banners SET image_url=?,alt_text=? WHERE id=?').bind(image,String(d.alt_text||'মেঠো ব্যানার').slice(0,120),Number(bm[1])).run();return json({ok:true});}if(bm&&m==='DELETE'){await env.DB.prepare('DELETE FROM hero_banners WHERE id=?').bind(Number(bm[1])).run();return json({ok:true});}
+ if(p==='/api/admin/courier/history'&&m==='GET'){
+  const r=await env.DB.prepare("SELECT id,order_code,customer_name,phone,address,district,upazila,status,subtotal_paisa,delivery_fee_paisa,payment_method,courier_consignment_id,courier_tracking_code,courier_status,created_at,updated_at FROM orders WHERE courier_consignment_id IS NOT NULL OR courier_tracking_code IS NOT NULL ORDER BY created_at DESC,id DESC LIMIT 500").all();
+  const ids=r.results.map(o=>o.id),items=ids.length?await env.DB.prepare('SELECT order_id,product_name,variant_label,quantity FROM order_items WHERE order_id IN ('+ids.map(()=>'?').join(',')+') ORDER BY order_id,id').bind(...ids).all():{results:[]};
+  const grouped=new Map();for(const x of items.results){if(!grouped.has(x.order_id))grouped.set(x.order_id,[]);grouped.get(x.order_id).push(x);}
+  return json({orders:r.results.map(o=>({...o,items:grouped.get(o.id)||[]}))});
+ }
+ if(p==='/api/admin/courier/track'&&m==='GET'){
+  const raw=String(u.searchParams.get('query')||'').trim();if(!raw||raw.length>80)return error('অর্ডার নম্বর, মোবাইল নম্বর অথবা Consignment ID দিন।');
+  const digits=raw.replace(/[০-৯]/g,d=>String('০১২৩৪৫৬৭৮৯'.indexOf(d))).replace(/[^0-9]/g,'');
+  let phone=digits;if(phone.startsWith('880'))phone='0'+phone.slice(3);
+  const found=await env.DB.prepare("SELECT * FROM orders WHERE (LOWER(order_code)=LOWER(?) OR courier_consignment_id=? OR courier_tracking_code=? OR phone=?) AND (courier_consignment_id IS NOT NULL OR courier_tracking_code IS NOT NULL) ORDER BY created_at DESC,id DESC LIMIT 20").bind(raw,raw,raw,phone).all();
+  const matches=[];
+  for(const o of found.results){
+   const [items,statusResult,timelineResult]=await Promise.all([
+    env.DB.prepare('SELECT product_name,variant_label,quantity FROM order_items WHERE order_id=? ORDER BY id').bind(o.id).all(),
+    steadfast(env,o.courier_consignment_id?'/status_by_cid/'+encodeURIComponent(o.courier_consignment_id):'/status_by_trackingcode/'+encodeURIComponent(o.courier_tracking_code)),
+    steadfast(env,'/trackings_by_invoice/'+encodeURIComponent(o.order_code))
+   ]);
+   const status=statusResult||{},timeline=Array.isArray(timelineResult?.tracking)?timelineResult.tracking:Array.isArray(timelineResult?.tracking_data)?timelineResult.tracking_data:Array.isArray(timelineResult?.data)?timelineResult.data:[];
+   const delivery=String(status.delivery_status||status.deliveryStatus||status.status||'অজানা');
+   await env.DB.prepare('UPDATE orders SET courier_status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').bind(delivery.slice(0,120),o.id).run();
+   matches.push({order:{...o,items:items.results},status,timeline,delivery_status:delivery});
+  }
+  if(!matches.length&&/^\\d{5,}$/.test(digits)){
+   const direct=await steadfast(env,'/status_by_cid/'+encodeURIComponent(digits));
+   return json({matches:[],direct_status:direct});
+  }
+  return json({matches});
+ }
  if(p==='/api/admin/courier/orders'&&m==='GET'){const r=await env.DB.prepare("SELECT * FROM orders WHERE status IN ('accepted','processing','shipped','delivered') ORDER BY created_at DESC,id DESC LIMIT 300").all();const ids=r.results.map(o=>o.id),items=ids.length?await env.DB.prepare('SELECT order_id,product_name,variant_label,quantity,unit_price_paisa,line_total_paisa FROM order_items WHERE order_id IN ('+ids.map(()=>'?').join(',')+') ORDER BY order_id,id').bind(...ids).all():{results:[]};const grouped=new Map();for(const item of items.results){if(!grouped.has(item.order_id))grouped.set(item.order_id,[]);grouped.get(item.order_id).push({product_name:item.product_name,variant_label:item.variant_label,quantity:item.quantity,unit_price_paisa:item.unit_price_paisa,line_total_paisa:item.line_total_paisa});}const out=r.results.map(o=>({...o,items:grouped.get(o.id)||[]}));return json({orders:out.filter(o=>o.status==='accepted'&&!o.courier_consignment_id&&!o.courier_tracking_code),history:out.filter(o=>o.courier_consignment_id||o.courier_tracking_code),courier_configured:!!(env.STEADFAST_API_KEY&&env.STEADFAST_SECRET_KEY)});}
  const sendBack=p.match(/^\/api\/admin\/orders\/(\d+)\/send-back$/);if(sendBack&&m==='POST'){const id=Number(sendBack[1]),o=await env.DB.prepare('SELECT status,courier_consignment_id,courier_tracking_code FROM orders WHERE id=?').bind(id).first();if(!o)return error('অর্ডার পাওয়া যায়নি।',404);if(o.status!=='accepted'||o.courier_consignment_id||o.courier_tracking_code)return error('শুধু Steadfast-এ পাঠানোর আগের Accepted অর্ডার ফেরত নেওয়া যাবে।',409);const r=await env.DB.prepare("UPDATE orders SET status='pending',courier_disabled=0,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='accepted' AND courier_consignment_id IS NULL AND courier_tracking_code IS NULL").bind(id).run();if(!Number(r?.meta?.changes||0))return error('অর্ডারটি ফেরত পাঠানো যায়নি। আবার রিফ্রেশ করে চেষ্টা করুন।',409);return json({ok:true,message:'অর্ডারটি Orders ট্যাবে ফেরত পাঠানো হয়েছে।'});}
  if(p==='/api/admin/courier/activate-approved'&&m==='POST'){const r=await env.DB.prepare("UPDATE orders SET courier_disabled=0,updated_at=CURRENT_TIMESTAMP WHERE status='accepted' AND courier_consignment_id IS NULL AND courier_tracking_code IS NULL").run();return json({ok:true,activated:Number(r?.meta?.changes||0),message:'অনুমোদিত অর্ডার সক্রিয় করা হয়েছে।'});}
