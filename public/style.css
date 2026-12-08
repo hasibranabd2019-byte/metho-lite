@@ -387,3 +387,9 @@ body:not(.cart-toast-open)> :not(#cart-toast){transition:filter .22s ease;}
 .sticker-stage-overlay.sticker-large{width:43%;max-height:48%}
 .product-sticker.sticker-custom{right:auto;bottom:auto}
 @media(max-width:520px){.sticker-manual-controls{grid-template-columns:1fr}}
+
+.sticker-stage-overlay.sticker-top-right{left:auto;top:5%;right:5%;bottom:auto}
+.sticker-stage-overlay.sticker-top-left{left:5%;top:5%;right:auto;bottom:auto}
+.sticker-stage-overlay.sticker-bottom-right{left:auto;top:auto;right:5%;bottom:5%}
+.sticker-stage-overlay.sticker-bottom-left{left:5%;top:auto;right:auto;bottom:5%}
+.sticker-stage-overlay.sticker-custom{right:auto;bottom:auto}
