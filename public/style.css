@@ -371,3 +371,19 @@ body:not(.cart-toast-open)> :not(#cart-toast){transition:filter .22s ease;}
 
 
 .delivery-origin-notice{margin:8px 0 2px;padding:8px 10px;border-left:3px solid #dc2626;border-radius:4px;background:#fff1f1;color:#c1121f;font-size:12px;line-height:1.65;font-weight:700;animation:delivery-origin-blink 2.4s ease-in-out infinite}@keyframes delivery-origin-blink{0%,100%{opacity:1}50%{opacity:.28}}@media(prefers-reduced-motion:reduce){.delivery-origin-notice{animation:none}}
+
+/* Manual sticker positioning controls and live preview */
+.sticker-manual-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#f8faf6}
+.sticker-manual-controls[hidden]{display:none}
+.sticker-manual-controls label{display:flex;flex-direction:column;gap:5px;font-size:13px}
+.sticker-manual-controls input[type=range]{width:100%;accent-color:var(--green)}
+.sticker-manual-controls small{color:#617064;font-size:11px}
+.sticker-stage{position:relative;width:min(100%,280px);aspect-ratio:4/3;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#f2f3ee;display:grid;place-items:center}
+.sticker-stage-product{width:100%;height:100%;object-fit:cover}
+.sticker-stage-empty{font-size:12px;color:#7b857c}
+.sticker-stage-overlay{position:absolute;z-index:2;left:5%;top:5%;width:32%;max-height:38%;object-fit:contain;pointer-events:none}
+.sticker-stage-overlay.sticker-small{width:22%;max-height:28%}
+.sticker-stage-overlay.sticker-medium{width:32%;max-height:38%}
+.sticker-stage-overlay.sticker-large{width:43%;max-height:48%}
+.product-sticker.sticker-custom{right:auto;bottom:auto}
+@media(max-width:520px){.sticker-manual-controls{grid-template-columns:1fr}}
