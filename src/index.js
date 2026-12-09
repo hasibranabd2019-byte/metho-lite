@@ -487,7 +487,7 @@ async function resolveAddressArea(address,providedDistrict='',providedUpazila=''
  return {district:match?.[0]||'অনির্ধারিত',upazila:explicitUpazila||pu,...(!explicitUpazila&&!pu&&match&&areaOnlyDistrictNames.has(match[0])?{areaOnly:true}:{})};
 }
 
-function address{
+function formatStoredAddress(address,upazila,district){
  const raw=String(address||'').trim(),u=String(upazila||'').trim(),d=String(district||'').trim();
  const clean=raw.replace(/^(?:গ্রাম\/এরিয়া|এরিয়া|এলাকা|গ্রাম)\s*[:：]?\s*/,'').replace(/[,;،]+\s*(?:উপজেলা\/থানা|উপজেলা|থানা|জেলা|সিটি করপোরেশন)\s*[:：][^,;،]*/g,'').trim();
  if(d==='ঢাকা (শহর)'){
@@ -625,7 +625,7 @@ try{await sendOrderTelegram(env,telegramMessage);}catch(e){console.error('[METHO
  if(subtotal>100000000)return error('অর্ডারের মোট মূল্য সীমার বাইরে।');
  const freeDelivery=d.free_delivery===true,freeCod=false,baseDeliveryFee=freeDelivery?0:calculateBaseDeliveryFee(district,chargeableGrams);
  const deliveryFee=baseDeliveryFee,fullCourierFee=calculateBaseDeliveryFee(district,billableGrams),courierCodPaisa=current.payment_method==='cod'?subtotal+fullCourierFee:0;
- const batch=[env.DB.prepare('UPDATE orders SET customer_name=?,phone=?,district=?,upazila=?,address=?,subtotal_paisa=?,delivery_fee_paisa=?,billable_weight_grams=?,courier_cod_paisa=?,free_delivery=?,free_cod=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND courier_consignment_id IS NULL AND courier_tracking_code IS NULL').bind(name,phone,district,upazila,formatStoredAddress(address,upazila,district),subtotal,deliveryFee,billableGrams,courierCodPaisa,freeDelivery?1:0,freeCod?1:0,orderId),env.DB.prepare('DELETE FROM order_items WHERE order_id=?').bind(orderId)];
+ const batch=[env.DB.prepare('UPDATE orders SET customer_name=?,phone=?,district=?,upazila=?,address=?,subtotal_paisa=?,delivery_fee_paisa=?,billable_weight_grams=?,courier_cod_paisa=?,free_delivery=?,free_cod=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND courier_consignment_id IS NULL AND courier_tracking_code IS NULL').bind(name,phone,district,upazila,address,subtotal,deliveryFee,billableGrams,courierCodPaisa,freeDelivery?1:0,freeCod?1:0,orderId),env.DB.prepare('DELETE FROM order_items WHERE order_id=?').bind(orderId)];
  for(const x of lines)batch.push(env.DB.prepare('INSERT INTO order_items(order_id,variant_id,product_name,variant_label,quantity,unit_price_paisa,line_total_paisa) VALUES(?,?,?,?,?,?,?)').bind(orderId,x.v.id,x.v.product_name,x.v.label,x.q,x.unitPrice,x.line));
  try{await env.DB.batch(batch);}catch(e){return error('অর্ডার সংরক্ষণ হয়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।',409);}
  return json({ok:true,message:'অর্ডার সংশোধন সংরক্ষিত হয়েছে।',subtotal_paisa:subtotal,delivery_fee_paisa:deliveryFee,billable_weight_grams:billableGrams});
