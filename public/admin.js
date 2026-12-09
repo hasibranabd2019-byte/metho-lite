@@ -26,7 +26,8 @@ function ensureCustomerHistoryModal(){
  return modal;
 }
 function historyStatus(o){
- const s=String(o.status||'').toLowerCase();
+ const courier=String(o.courier_status||'').toLowerCase();
+ const s=String(['delivered','returned','return','rto','returned_to_sender'].includes(courier)||courier.includes('return')?courier:o.status||'').toLowerCase();
  if(s==='delivered')return {cls:'success',label:'ডেলিভারি সফল'};
  if(['returned','return','rto','returned_to_sender'].includes(s)||s.includes('return'))return {cls:'returned',label:'ফেরত এসেছে'};
  if(['rejected','cancelled'].includes(s))return {cls:'returned',label:o.status_bn||'বাতিল'};
