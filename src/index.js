@@ -623,12 +623,13 @@ try{await sendOrderTelegram(env,telegramMessage);}catch(e){console.error('[METHO
  const requestedById=new Map(requested.map(x=>[Number(x.variant_id),Number(x.unit_price_paisa)]));
  let subtotal=0,billableGrams=0,chargeableGrams=0,chargeableSubtotal=0;const lines=[];for(const v of found.results){const q=quantities.get(v.id),unitPrice=requestedById.get(v.id),line=unitPrice*q,weight=Number(v.weight_kg)*1000*q;if(!Number.isSafeInteger(line)||line<0)return error('পণ্যের মূল্য সঠিক নয়।');subtotal+=line;billableGrams+=weight;if(!v.free_delivery){chargeableGrams+=weight;chargeableSubtotal+=line;}lines.push({v,q,line,unitPrice});}
  if(subtotal>100000000)return error('অর্ডারের মোট মূল্য সীমার বাইরে।');
- const freeDelivery=d.free_delivery===true,freeCod=false,baseDeliveryFee=freeDelivery?0:calculateBaseDeliveryFee(district,chargeableGrams);
- const deliveryFee=baseDeliveryFee,fullCourierFee=calculateBaseDeliveryFee(district,billableGrams),courierCodPaisa=current.payment_method==='cod'?subtotal+fullCourierFee:0;
- const batch=[env.DB.prepare('UPDATE orders SET customer_name=?,phone=?,district=?,upazila=?,address=?,subtotal_paisa=?,delivery_fee_paisa=?,billable_weight_grams=?,courier_cod_paisa=?,free_delivery=?,free_cod=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND courier_consignment_id IS NULL AND courier_tracking_code IS NULL').bind(name,phone,district,upazila,address,subtotal,deliveryFee,billableGrams,courierCodPaisa,freeDelivery?1:0,freeCod?1:0,orderId),env.DB.prepare('DELETE FROM order_items WHERE order_id=?').bind(orderId)];
+ const payableTotal=Number(d.payable_total_paisa);if(!Number.isSafeInteger(payableTotal)||payableTotal<0||payableTotal>100000000)return error('পরিশোধযোগ্য মোট টাকা সঠিকভাবে লিখুন।');
+ const freeDelivery=d.free_delivery===true,freeCod=false;
+ const deliveryFee=0,subtotalToStore=payableTotal,courierCodPaisa=current.payment_method==='cod'?payableTotal:0;
+ const batch=[env.DB.prepare('UPDATE orders SET customer_name=?,phone=?,district=?,upazila=?,address=?,subtotal_paisa=?,delivery_fee_paisa=?,billable_weight_grams=?,courier_cod_paisa=?,free_delivery=?,free_cod=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND courier_consignment_id IS NULL AND courier_tracking_code IS NULL').bind(name,phone,district,upazila,address,subtotalToStore,deliveryFee,billableGrams,courierCodPaisa,freeDelivery?1:0,freeCod?1:0,orderId),env.DB.prepare('DELETE FROM order_items WHERE order_id=?').bind(orderId)];
  for(const x of lines)batch.push(env.DB.prepare('INSERT INTO order_items(order_id,variant_id,product_name,variant_label,quantity,unit_price_paisa,line_total_paisa) VALUES(?,?,?,?,?,?,?)').bind(orderId,x.v.id,x.v.product_name,x.v.label,x.q,x.unitPrice,x.line));
  try{await env.DB.batch(batch);}catch(e){return error('অর্ডার সংরক্ষণ হয়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।',409);}
- return json({ok:true,message:'অর্ডার সংশোধন সংরক্ষিত হয়েছে।',subtotal_paisa:subtotal,delivery_fee_paisa:deliveryFee,billable_weight_grams:billableGrams});
+ return json({ok:true,message:'অর্ডার সংশোধন সংরক্ষিত হয়েছে।',subtotal_paisa:subtotalToStore,delivery_fee_paisa:deliveryFee,total_paisa:payableTotal,billable_weight_grams:billableGrams});
  }if(d&&typeof d.courier_disabled==='boolean'){await env.DB.prepare('UPDATE orders SET courier_disabled=? WHERE id=?').bind(d.courier_disabled?1:0,orderId).run();return json({ok:true});}if(d&&d.undo===true){
  const current=await env.DB.prepare('SELECT status FROM orders WHERE id=?').bind(orderId).first();
  if(!current)return error('অর্ডার পাওয়া যায়নি।',404);
