@@ -6,7 +6,8 @@ function metaContentsFromCart(){return [...cart.values()].map(item=>({id:String(
 function metaTrackPurchase(order,items){const code=String(order?.order_code||'').trim();if(!code)return;const key='metho_meta_purchase_'+code;try{if(localStorage.getItem(key)==='1')return;localStorage.setItem(key,'1');}catch(error){console.warn('Purchase deduplication storage unavailable',error);}
  metaTrack('Purchase',{value:Number(order.total_paisa||0)/100,currency:'BDT',content_type:'product',content_ids:items.map(x=>String(x.variant_id)),contents:items.map(x=>({id:String(x.variant_id),quantity:Number(x.quantity)||1,item_price:Number(x.unit_price_paisa||0)/100}))},'metho-purchase-'+code);
 }
-\nconst CART_STORAGE_KEY='metho_lite_cart_v1';
+
+const CART_STORAGE_KEY='metho_lite_cart_v1';
 function restoreSavedCart(){const restored=new Map();try{const raw=localStorage.getItem(CART_STORAGE_KEY),items=raw?JSON.parse(raw):[];if(Array.isArray(items))for(const x of items){const id=Number(x?.variant_id),qty=Math.max(1,Math.min(100,Math.floor(Number(x?.quantity)||1)));if(!Number.isSafeInteger(id)||id<=0||!Number.isFinite(Number(x?.unit_price_paisa))||Number(x.unit_price_paisa)<0)continue;restored.set(id,{...x,variant_id:id,quantity:qty,unit_price_paisa:Number(x.unit_price_paisa),weight_kg:Number(x.weight_kg)||0});} }catch(e){console.warn('Saved cart could not be restored',e);}return restored;}
 const cart=restoreSavedCart();
 let freeDeliveryToastShown=[...cart.values()].reduce((sum,item)=>sum+Number(item.unit_price_paisa||0)*Number(item.quantity||0),0)>129900;
