@@ -9,7 +9,11 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', '1189153513803874');
-fbq('track', 'PageView');
+// Guard PageView so this document queues it only once, even if this block is re-evaluated.
+if (!window.__methoMetaPageViewSent) {
+  window.__methoMetaPageViewSent = true;
+  fbq('track', 'PageView');
+}
 </script>
 <noscript><img height="1" width="1" style="display:none"
 src="https://www.facebook.com/tr?id=1189153513803874&ev=PageView&noscript=1"
