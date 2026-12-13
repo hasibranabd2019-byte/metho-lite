@@ -18,6 +18,18 @@
     t = b.createElement(e);
     t.async = true;
     t.src = v;
+    window.__METHO_META_FBEVENTS_STATUS = 'loading';
+    t.onload = function () {
+      window.__METHO_META_FBEVENTS_STATUS = 'loaded';
+      console.info('[METHO Meta Pixel] fbevents.js loaded:', {
+        pixelId: PIXEL_ID,
+        callMethodAvailable: typeof window.fbq.callMethod === 'function'
+      });
+    };
+    t.onerror = function () {
+      window.__METHO_META_FBEVENTS_STATUS = 'error';
+      console.error('[METHO Meta Pixel] fbevents.js failed to load. Check browser content blockers, network, or CSP.');
+    };
     s = b.getElementsByTagName(e)[0];
     s.parentNode.insertBefore(t, s);
   })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
