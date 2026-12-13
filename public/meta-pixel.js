@@ -53,12 +53,29 @@
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ event_name: eventName, event_id: id, custom_data: payload }),
+          cache: 'no-store',
           keepalive: true,
           credentials: 'same-origin'
         }).then(function (response) {
-          if (!response.ok) console.warn('[METHO Meta CAPI] event rejected:', eventName, response.status);
+          return response.json().catch(function () { return {}; }).then(function (result) {
+            if (!response.ok || result.server_sent !== true) {
+              console.warn('[METHO Meta CAPI] server did not confirm event:', eventName, {
+                status: response.status,
+                reason: result.reason || result.error || 'unknown',
+                eventId: id
+              });
+              return;
+            }
+            console.info('[METHO Meta CAPI] event accepted by Meta:', eventName, {
+              eventId: id,
+              serverSent: true
+            });
+          });
         }).catch(function (error) {
-          console.warn('[METHO Meta CAPI] first-party transport failed:', eventName, error);
+          console.warn('[METHO Meta CAPI] first-party transport failed:', eventName, {
+            eventId: id,
+            message: String(error && error.message || error)
+          });
         });
       } catch (error) {
         console.warn('[METHO Meta CAPI] first-party transport unavailable:', eventName, error);
