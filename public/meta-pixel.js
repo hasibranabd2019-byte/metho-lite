@@ -24,26 +24,47 @@
 
   window.fbq('init', PIXEL_ID);
 
-  function track(eventName, params, eventId) {
-    var fbqAvailable = typeof window.fbq === 'function';
-    if (!fbqAvailable) {
-      console.warn('[METHO Meta Pixel] unavailable; event not queued:', eventName);
-      return false;
-    }
+  function createEventId(eventName) {
     try {
-      var options = eventId ? { eventID: String(eventId) } : undefined;
-      if (options) window.fbq('track', eventName, params || {}, options);
-      else window.fbq('track', eventName, params || {});
-      console.info('[METHO Meta Pixel] queued in browser:', eventName, {
-        pixelId: PIXEL_ID,
-        eventId: eventId ? String(eventId) : null,
-        transport: 'browser-pixel'
-      });
-      return true;
-    } catch (error) {
-      console.warn('[METHO Meta Pixel] queue call failed:', eventName, error);
-      return false;
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') return 'metho-' + String(eventName || 'event').toLowerCase() + '-' + window.crypto.randomUUID();
+    } catch (error) {}
+    return 'metho-' + String(eventName || 'event').toLowerCase() + '-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+  }
+
+  function track(eventName, params, eventId) {
+    var id = eventId ? String(eventId) : createEventId(eventName);
+    var payload = params || {};
+    var fbqAvailable = typeof window.fbq === 'function';
+    if (fbqAvailable) {
+      try {
+        window.fbq('track', eventName, payload, { eventID: id });
+        console.info('[METHO Meta Pixel] queued in browser:', eventName, {
+          pixelId: PIXEL_ID, eventId: id, transport: 'browser-pixel'
+        });
+      } catch (error) {
+        console.warn('[METHO Meta Pixel] queue call failed:', eventName, error);
+      }
     }
+
+    // Purchase is sent by the trusted order API; all other events are mirrored server-side.
+    if (eventName !== 'Purchase') {
+      try {
+        fetch('/api/meta/events', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ event_name: eventName, event_id: id, custom_data: payload }),
+          keepalive: true,
+          credentials: 'same-origin'
+        }).then(function (response) {
+          if (!response.ok) console.warn('[METHO Meta CAPI] event rejected:', eventName, response.status);
+        }).catch(function (error) {
+          console.warn('[METHO Meta CAPI] first-party transport failed:', eventName, error);
+        });
+      } catch (error) {
+        console.warn('[METHO Meta CAPI] first-party transport unavailable:', eventName, error);
+      }
+    }
+    return fbqAvailable;
   }
 
   window.MethoMetaPixel = Object.freeze({
