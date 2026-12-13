@@ -6,7 +6,6 @@ compatibility_date = "2026-10-15"
 SUPABASE_STORAGE_BUCKET = "metho-lite-assets"
 META_PIXEL_ID = "1189153513803874"
 MEDIA_MIGRATION_ENABLED = "true"
-META_TEST_EVENT_CODE = "TEST77317"
 
 # Production live visitor presence uses a separate Durable Object Worker.
 [[durable_objects.bindings]]
