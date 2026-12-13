@@ -153,7 +153,7 @@
         }).then(function (response) {
           return response.json().catch(function () { return {}; }).then(function (result) {
             if (!response.ok || result.server_sent !== true) {
-              window.__METHO_META_CAPI_STATUS__ = 'not confirmed (' + response.status + ')';
+              window.__METHO_META_CAPI_STATUS__ = 'not confirmed (' + response.status + ': ' + (result.reason || result.error || 'unknown') + ')';
               updateDebugPanel();
               console.warn('[METHO Meta CAPI] server did not confirm event:', eventName, {
                 status: response.status,
