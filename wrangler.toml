@@ -22,6 +22,8 @@ migrations_dir = "migrations"
 [env.preview.vars]
 SUPABASE_STORAGE_BUCKET = "metho-lite-preview-assets"
 MEDIA_MIGRATION_ENABLED = "true"
+META_PIXEL_ID = "1189153513803874"
+META_TEST_EVENT_CODE = "TEST77317"
 
 [[env.preview.durable_objects.bindings]]
 name = "PRESENCE"
