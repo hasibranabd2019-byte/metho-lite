@@ -530,16 +530,11 @@ async function sendMetaPurchaseEvent(env,req,order){
  const phoneDigits=String(order.phone||'').replace(/\D/g,'');
  const normalizedPhone=phoneDigits.startsWith('0')?'880'+phoneDigits.slice(1):phoneDigits;
  const nameParts=String(order.customer_name||'').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
- const userData={
-  ph:[await metaSha256Hex(normalizedPhone)],
-  country:[await metaSha256Hex('bd')]
- };
+ const userData={ph:[await metaSha256Hex(normalizedPhone)],country:[await metaSha256Hex('bd')]};
  if(nameParts[0])userData.fn=[await metaSha256Hex(nameParts[0])];
  if(nameParts.length>1)userData.ln=[await metaSha256Hex(nameParts.slice(1).join(' '))];
- const ip=req.headers.get('CF-Connecting-IP');
- const userAgent=req.headers.get('User-Agent');
- const fbp=requestCookie(req,'_fbp');
- const fbc=requestCookie(req,'_fbc');
+ const ip=req.headers.get('CF-Connecting-IP'),userAgent=req.headers.get('User-Agent');
+ const fbp=requestCookie(req,'_fbp'),fbc=requestCookie(req,'_fbc');
  if(ip)userData.client_ip_address=ip;
  if(userAgent)userData.client_user_agent=userAgent;
  if(fbp)userData.fbp=fbp;
@@ -550,99 +545,20 @@ async function sendMetaPurchaseEvent(env,req,order){
  if(referer){try{const parsed=new URL(referer);if(parsed.origin===requestUrl.origin)eventSourceUrl=parsed.href;}catch{}}
  const eventId='metho-purchase-'+order.order_code;
  const event={
-  event_name:'Purchase',
-  event_time:Math.floor(Date.now()/1000),
-  event_id:eventId,
-  action_source:'website',
-  event_source_url:eventSourceUrl,
-  user_data:userData,
+  event_name:'Purchase',event_time:Math.floor(Date.now()/1000),event_id:eventId,
+  action_source:'website',event_source_url:eventSourceUrl,user_data:userData,
   custom_data:{
-   currency:'BDT',
-   value:Number(order.total_paisa||0)/100,
-   order_id:order.order_code,
-   content_type:'product',
-   content_ids:order.items.map(x=>String(x.v.id)),
+   currency:'BDT',value:Number(order.total_paisa||0)/100,order_id:order.order_code,
+   content_type:'product',content_ids:order.items.map(x=>String(x.v.id)),
    contents:order.items.map(x=>({id:String(x.v.id),quantity:Number(x.q)||1,item_price:Number(x.v.price_paisa||0)/100})),
    num_items:order.items.reduce((sum,x)=>sum+Number(x.q||0),0)
   }
  };
- const body={data:[event]};
- const testCode=String(env.META_TEST_EVENT_CODE||'').trim();
+ const body={data:[event]},testCode=String(env.META_TEST_EVENT_CODE||'').trim();
  if(testCode)body.test_event_code=testCode;
  try{
   const response=await fetch('https://graph.facebook.com/v25.0/'+encodeURIComponent(pixelId)+'/events?access_token='+encodeURIComponent(accessToken),{
-   method:'POST',
-   headers:{'content-type':'application/json'},
-   body:JSON.stringify(body),
-   signal:AbortSignal.timeout(5000)
-  });
-  const result=await response.json().catch(()=>({}));
-  if(!response.ok||result.error){
-   console.error('[METHO_META_CAPI_FAILED]',response.status,JSON.stringify(result.error||result).slice(0,1200));
-   return {sent:false,reason:'meta_rejected'};
-  }
-  console.info('[METHO_META_CAPI_SENT]',JSON.stringify({event_id:eventId,events_received:result.events_received,fbtrace_id:result.fbtrace_id||null}));
-  return {sent:Number(result.events_received||0)>0,event_id:eventId,events_received:Number(result.events_received||0)};
- }catch(error){
-  console.error('[METHO_META_CAPI_ERROR]',String(error?.message||error).slice(0,500));
-  return {sent:false,reason:'network_error'};
- }
-}
-async function api(req,env){')+'=([^;]*)'));
- return match?match[1]:'';
-}
-async function sendMetaPurchaseEvent(env,req,order){
- const accessToken=String(env.META_CAPI_ACCESS_TOKEN||'').trim();
- if(!accessToken)return {sent:false,reason:'not_configured'};
- const pixelId=String(env.META_PIXEL_ID||'1189153513803874').trim();
- const phoneDigits=String(order.phone||'').replace(/\\D/g,'');
- const normalizedPhone=phoneDigits.startsWith('0')?'880'+phoneDigits.slice(1):phoneDigits;
- const nameParts=String(order.customer_name||'').trim().toLocaleLowerCase().split(/\\s+/).filter(Boolean);
- const userData={
-  ph:[await metaSha256Hex(normalizedPhone)],
-  country:[await metaSha256Hex('bd')]
- };
- if(nameParts[0])userData.fn=[await metaSha256Hex(nameParts[0])];
- if(nameParts.length>1)userData.ln=[await metaSha256Hex(nameParts.slice(1).join(' '))];
- const ip=req.headers.get('CF-Connecting-IP');
- const userAgent=req.headers.get('User-Agent');
- const fbp=requestCookie(req,'_fbp');
- const fbc=requestCookie(req,'_fbc');
- if(ip)userData.client_ip_address=ip;
- if(userAgent)userData.client_user_agent=userAgent;
- if(fbp)userData.fbp=fbp;
- if(fbc)userData.fbc=fbc;
- const requestUrl=new URL(req.url);
- let eventSourceUrl=requestUrl.origin+'/';
- const referer=req.headers.get('Referer');
- if(referer){try{const parsed=new URL(referer);if(parsed.origin===requestUrl.origin)eventSourceUrl=parsed.href;}catch{}}
- const eventId='metho-purchase-'+order.order_code;
- const event={
-  event_name:'Purchase',
-  event_time:Math.floor(Date.now()/1000),
-  event_id:eventId,
-  action_source:'website',
-  event_source_url:eventSourceUrl,
-  user_data:userData,
-  custom_data:{
-   currency:'BDT',
-   value:Number(order.total_paisa||0)/100,
-   order_id:order.order_code,
-   content_type:'product',
-   content_ids:order.items.map(x=>String(x.v.id)),
-   contents:order.items.map(x=>({id:String(x.v.id),quantity:Number(x.q)||1,item_price:Number(x.v.price_paisa||0)/100})),
-   num_items:order.items.reduce((sum,x)=>sum+Number(x.q||0),0)
-  }
- };
- const body={data:[event]};
- const testCode=String(env.META_TEST_EVENT_CODE||'').trim();
- if(testCode)body.test_event_code=testCode;
- try{
-  const response=await fetch('https://graph.facebook.com/v25.0/'+encodeURIComponent(pixelId)+'/events?access_token='+encodeURIComponent(accessToken),{
-   method:'POST',
-   headers:{'content-type':'application/json'},
-   body:JSON.stringify(body),
-   signal:AbortSignal.timeout(5000)
+   method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(5000)
   });
   const result=await response.json().catch(()=>({}));
   if(!response.ok||result.error){
