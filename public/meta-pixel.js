@@ -252,3 +252,5 @@
   }
   updateDebugPanel();
 })(window, document);
+
+// Production CAPI test-code isolation deployment refresh: 2026-12-14.
