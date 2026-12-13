@@ -37,7 +37,7 @@
       console.info('[METHO Meta Pixel] queued in browser:', eventName, {
         pixelId: PIXEL_ID,
         eventId: eventId ? String(eventId) : null,
-        transport: 'browser-pixel-only'
+        transport: 'browser-pixel'
       });
       return true;
     } catch (error) {
