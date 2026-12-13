@@ -1,6 +1,19 @@
 /* METHO Browser Pixel — isolated, browser-only integration. */
 (function (window, document) {
   'use strict';
+  var __methoDebugRequested = false;
+  try { __methoDebugRequested = new URLSearchParams(window.location.search).get('pixeldebug') === '1'; } catch (e) {}
+  if (__methoDebugRequested) {
+    function __methoShowBootPanel() {
+      if (!document.body) { document.addEventListener('DOMContentLoaded', __methoShowBootPanel, { once: true }); return; }
+      if (document.getElementById('metho-pixel-debug-boot')) return;
+      var boot = document.createElement('div'); boot.id = 'metho-pixel-debug-boot';
+      boot.textContent = 'METHO PIXEL DIAGNOSTIC — script loaded';
+      boot.style.cssText = 'position:fixed;z-index:2147483647;left:8px;right:8px;bottom:8px;padding:14px;background:#111827;color:#fff;border:3px solid #22c55e;border-radius:10px;font: bold 14px Arial,sans-serif;';
+      document.body.appendChild(boot);
+    }
+    __methoShowBootPanel();
+  }
   if (window.__METHO_META_PIXEL_INITIALIZED__) return;
   window.__METHO_META_PIXEL_INITIALIZED__ = true;
 
@@ -56,8 +69,8 @@
     if (window.PerformanceObserver) {
       var pixelObserver = new PerformanceObserver(function (list) {
         list.getEntries().forEach(function (entry) {
-          if (/facebook\\.com\\/tr|connect\\.facebook\\.net|fbcdn\\.net/i.test(entry.name)) {
-            var label = /facebook\\.com\\/tr/i.test(entry.name) ? 'facebook.com/tr' : 'fbevents.js/CDN';
+          if (/facebook\.com\/tr|connect\.facebook\.net|fbcdn\.net/i.test(entry.name)) {
+            var label = /facebook\.com\/tr/i.test(entry.name) ? 'facebook.com/tr' : 'fbevents.js/CDN';
             if (window.__METHO_META_PIXEL_NETWORK__.indexOf(label) === -1) window.__METHO_META_PIXEL_NETWORK__.push(label);
             updateDebugPanel();
           }
