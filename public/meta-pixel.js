@@ -27,10 +27,45 @@
     var events = window.__METHO_META_PIXEL_DEBUG_EVENTS__ || [];
     panel.textContent = 'METHO PIXEL DIAGNOSTIC (temporary)\\n' +
       'fbevents.js: ' + (window.__METHO_META_FBEVENTS_STATUS || 'not started') + '\\n' +
-      'fbq function: ' + (typeof window.fbq === 'function' ? 'available (stub may still be queued)' : 'unavailable') + '\\n' +
+      'fbq function: ' + (typeof window.fbq === 'function' ? 'available' : 'unavailable') + '\\n' +
+      'fbq callMethod: ' + (window.fbq && typeof window.fbq.callMethod === 'function' ? 'ready' : 'not ready') + '\\n' +
       'Browser events queued: ' + (events.length ? events.join(', ') : 'none') + '\\n' +
+      'Meta network requests: ' + ((window.__METHO_META_PIXEL_NETWORK__ || []).slice(-5).join(', ') || 'none observed') + '\\n' +
+      'Browser errors: ' + ((window.__METHO_META_PIXEL_ERRORS__ || []).slice(-2).join(' | ') || 'none observed') + '\\n' +
       'CAPI status: ' + (window.__METHO_META_CAPI_STATUS__ || 'not confirmed yet');
   }
+
+  window.__METHO_META_PIXEL_NETWORK__ = window.__METHO_META_PIXEL_NETWORK__ || [];
+  window.__METHO_META_PIXEL_ERRORS__ = window.__METHO_META_PIXEL_ERRORS__ || [];
+  function recordPixelError(message) {
+    window.__METHO_META_PIXEL_ERRORS__.push(String(message).slice(0, 180));
+    updateDebugPanel();
+  }
+  window.addEventListener('error', function (event) {
+    var target = event.target;
+    if (target && target.src && /facebook|fbcdn/i.test(target.src)) recordPixelError('resource error: ' + target.src);
+    else if (event.message) recordPixelError('JS: ' + event.message);
+  }, true);
+  window.addEventListener('unhandledrejection', function (event) {
+    recordPixelError('promise: ' + String(event.reason && event.reason.message || event.reason || 'unknown'));
+  });
+  document.addEventListener('securitypolicyviolation', function (event) {
+    recordPixelError('CSP blocked: ' + event.blockedURI + ' (' + event.violatedDirective + ')');
+  });
+  try {
+    if (window.PerformanceObserver) {
+      var pixelObserver = new PerformanceObserver(function (list) {
+        list.getEntries().forEach(function (entry) {
+          if (/facebook\\.com\\/tr|connect\\.facebook\\.net|fbcdn\\.net/i.test(entry.name)) {
+            var label = /facebook\\.com\\/tr/i.test(entry.name) ? 'facebook.com/tr' : 'fbevents.js/CDN';
+            if (window.__METHO_META_PIXEL_NETWORK__.indexOf(label) === -1) window.__METHO_META_PIXEL_NETWORK__.push(label);
+            updateDebugPanel();
+          }
+        });
+      });
+      pixelObserver.observe({ type: 'resource', buffered: true });
+    }
+  } catch (observerError) { recordPixelError('network observer unavailable: ' + observerError.message); }
 
   (function (f, b, e, v, n, t, s) {
     if (f.fbq) return;
