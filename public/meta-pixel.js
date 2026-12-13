@@ -126,7 +126,7 @@
     var fbqAvailable = typeof window.fbq === 'function';
     if (fbqAvailable) {
       try {
-        window.fbq('track', eventName, payload, { eventID: id });
+        window.fbq('trackSingle', PIXEL_ID, eventName, payload, { eventID: id });
         window.__METHO_META_PIXEL_DEBUG_EVENTS__ = window.__METHO_META_PIXEL_DEBUG_EVENTS__ || [];
         window.__METHO_META_PIXEL_DEBUG_EVENTS__.push(eventName);
         console.info('[METHO Meta Pixel] queued in browser:', eventName, {
