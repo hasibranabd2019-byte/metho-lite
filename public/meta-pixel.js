@@ -25,13 +25,13 @@
       document.body.appendChild(panel);
     }
     var events = window.__METHO_META_PIXEL_DEBUG_EVENTS__ || [];
-    panel.textContent = 'METHO PIXEL DIAGNOSTIC (temporary)\\n' +
-      'fbevents.js: ' + (window.__METHO_META_FBEVENTS_STATUS || 'not started') + '\\n' +
-      'fbq function: ' + (typeof window.fbq === 'function' ? 'available' : 'unavailable') + '\\n' +
-      'fbq callMethod: ' + (window.fbq && typeof window.fbq.callMethod === 'function' ? 'ready' : 'not ready') + '\\n' +
-      'Browser events queued: ' + (events.length ? events.join(', ') : 'none') + '\\n' +
-      'Meta network requests: ' + ((window.__METHO_META_PIXEL_NETWORK__ || []).slice(-5).join(', ') || 'none observed') + '\\n' +
-      'Browser errors: ' + ((window.__METHO_META_PIXEL_ERRORS__ || []).slice(-2).join(' | ') || 'none observed') + '\\n' +
+    panel.textContent = 'METHO PIXEL DIAGNOSTIC (temporary)\n' +
+      'fbevents.js: ' + (window.__METHO_META_FBEVENTS_STATUS || 'not started') + '\n' +
+      'fbq function: ' + (typeof window.fbq === 'function' ? 'available' : 'unavailable') + '\n' +
+      'fbq callMethod: ' + (window.fbq && typeof window.fbq.callMethod === 'function' ? 'ready' : 'not ready') + '\n' +
+      'Browser events queued: ' + (events.length ? events.join(', ') : 'none') + '\n' +
+      'Meta network requests: ' + ((window.__METHO_META_PIXEL_NETWORK__ || []).slice(-5).join(', ') || 'none observed') + '\n' +
+      'Browser errors: ' + ((window.__METHO_META_PIXEL_ERRORS__ || []).slice(-2).join(' | ') || 'none observed') + '\n' +
       'CAPI status: ' + (window.__METHO_META_CAPI_STATUS__ || 'not confirmed yet');
   }
 
