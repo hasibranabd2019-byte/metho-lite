@@ -5,6 +5,7 @@ compatibility_date = "2026-10-15"
 [vars]
 SUPABASE_STORAGE_BUCKET = "metho-lite-assets"
 META_PIXEL_ID = "1189153513803874"
+META_TEST_EVENT_CODE = "TEST79919"
 MEDIA_MIGRATION_ENABLED = "true"
 
 # Production live visitor presence uses a separate Durable Object Worker.
@@ -24,7 +25,7 @@ migrations_dir = "migrations"
 SUPABASE_STORAGE_BUCKET = "metho-lite-preview-assets"
 MEDIA_MIGRATION_ENABLED = "true"
 META_PIXEL_ID = "1189153513803874"
-META_TEST_EVENT_CODE = "TEST77317"
+META_TEST_EVENT_CODE = "TEST79919"
 
 [[env.preview.durable_objects.bindings]]
 name = "PRESENCE"
