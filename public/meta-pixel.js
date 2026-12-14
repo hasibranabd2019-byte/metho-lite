@@ -38,68 +38,14 @@
       document.body.appendChild(panel);
     }
     var events = window.__METHO_META_PIXEL_DEBUG_EVENTS__ || [];
-    var testResults = window.__METHO_META_CAPI_TEST_RESULTS__ || {};
-    var testNames = ['PageView', 'ViewContent', 'AddToCart', 'InitiateCheckout'];
-    var testSummary = testNames.map(function (name) {
-      return name + ': ' + (testResults[name] || 'not tested');
-    }).join('\\n');
-    panel.textContent = 'METHO PIXEL DIAGNOSTIC (temporary)\\n' +
-      'fbevents.js: ' + (window.__METHO_META_FBEVENTS_STATUS || 'not started') + '\\n' +
-      'fbq function: ' + (typeof window.fbq === 'function' ? 'available' : 'unavailable') + '\\n' +
-      'fbq callMethod: ' + (window.fbq && typeof window.fbq.callMethod === 'function' ? 'ready' : 'not ready') + '\\n' +
-      'Browser events queued: ' + (events.length ? events.join(', ') : 'none') + '\\n' +
-      'Meta network requests: ' + ((window.__METHO_META_PIXEL_NETWORK__ || []).slice(-5).join(', ') || 'none observed') + '\\n' +
-      'Browser errors: ' + ((window.__METHO_META_PIXEL_ERRORS__ || []).slice(-2).join(' | ') || 'none observed') + '\\n' +
-      'CAPI status: ' + (window.__METHO_META_CAPI_STATUS__ || 'not confirmed yet') + '\\n\\n' +
-      'CAPI TEST RESULTS (server-only)\\n' + testSummary + '\\n' +
-      'Purchase is intentionally excluded; no order will be created.';
-    var testButton = document.createElement('button');
-    testButton.type = 'button';
-    testButton.textContent = window.__METHO_META_CAPI_TEST_RUNNING__ ? 'CAPI test running…' : 'Run CAPI Test (4 events)';
-    testButton.disabled = !!window.__METHO_META_CAPI_TEST_RUNNING__;
-    testButton.style.cssText = 'display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:8px;background:#2563eb;color:#fff;font:bold 14px Arial,sans-serif;cursor:pointer;';
-    testButton.addEventListener('click', async function () {
-      if (window.__METHO_META_CAPI_TEST_RUNNING__) return;
-      window.__METHO_META_CAPI_TEST_RUNNING__ = true;
-      window.__METHO_META_CAPI_TEST_RESULTS__ = {};
-      updateDebugPanel();
-      var names = ['PageView', 'ViewContent', 'AddToCart', 'InitiateCheckout'];
-      for (var i = 0; i < names.length; i++) {
-        var name = names[i];
-        var eventId = 'metho-audit-' + name.toLowerCase() + '-' +
-          (window.crypto && typeof window.crypto.randomUUID === 'function'
-            ? window.crypto.randomUUID()
-            : Date.now() + '-' + Math.random().toString(36).slice(2));
-        var customData = {};
-        if (name === 'ViewContent' || name === 'AddToCart') {
-          customData = { content_name: 'METHO Pixel diagnostic item', content_type: 'product',
-            content_ids: ['pixel-audit-item'], currency: 'BDT', value: 1 };
-        } else if (name === 'InitiateCheckout') {
-          customData = { content_type: 'product', content_ids: ['pixel-audit-item'],
-            num_items: 1, currency: 'BDT', value: 1 };
-        }
-        try {
-          var response = await fetch('/api/meta/events', {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ event_name: name, event_id: eventId, custom_data: customData }),
-            cache: 'no-store',
-            credentials: 'same-origin'
-          });
-          var result = await response.json().catch(function () { return {}; });
-          window.__METHO_META_CAPI_TEST_RESULTS__[name] =
-            response.ok && result.server_sent === true
-              ? 'ACCEPTED by Meta'
-              : 'FAILED (' + (result.reason || result.error || ('HTTP ' + response.status)) + ')';
-        } catch (error) {
-          window.__METHO_META_CAPI_TEST_RESULTS__[name] = 'FAILED (network error)';
-        }
-        updateDebugPanel();
-      }
-      window.__METHO_META_CAPI_TEST_RUNNING__ = false;
-      updateDebugPanel();
-    });
-    panel.appendChild(testButton);
+    panel.textContent = 'METHO PIXEL DIAGNOSTIC (temporary)\n' +
+      'fbevents.js: ' + (window.__METHO_META_FBEVENTS_STATUS || 'not started') + '\n' +
+      'fbq function: ' + (typeof window.fbq === 'function' ? 'available' : 'unavailable') + '\n' +
+      'fbq callMethod: ' + (window.fbq && typeof window.fbq.callMethod === 'function' ? 'ready' : 'not ready') + '\n' +
+      'Browser events queued: ' + (events.length ? events.join(', ') : 'none') + '\n' +
+      'Meta network requests: ' + ((window.__METHO_META_PIXEL_NETWORK__ || []).slice(-5).join(', ') || 'none observed') + '\n' +
+      'Browser errors: ' + ((window.__METHO_META_PIXEL_ERRORS__ || []).slice(-2).join(' | ') || 'none observed') + '\n' +
+      'CAPI status: ' + (window.__METHO_META_CAPI_STATUS__ || 'not confirmed yet');
   }
 
   window.__METHO_META_PIXEL_NETWORK__ = window.__METHO_META_PIXEL_NETWORK__ || [];
